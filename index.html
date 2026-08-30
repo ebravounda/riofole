@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Río Fole — Muy pronto en línea</title>
+<meta name="description" content="Río Fole está en mantenimiento. Algo increíble se acerca, muy pronto en línea.">
+<style>
+  :root{
+    --bg-deep:#020617;
+    --bg-mid:#031a2e;
+    --teal:#08d9c4;
+    --teal-soft:#5df2e0;
+    --gold:#f5c451;
+    --violet:#7b6cff;
+    --text:#eaf6f6;
+    --text-dim:#9fb8c2;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow-x:hidden;
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  body{
+    min-height:100vh;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    isolation:isolate;
+  }
+
+  /* ---------- animated gradient backdrop ---------- */
+  .bg-gradient{
+    position:fixed;
+    inset:0;
+    z-index:-3;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(123,108,255,0.35), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(8,217,196,0.30), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(245,196,81,0.18), transparent 55%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #041014 100%);
+    background-size:200% 200%, 200% 200%, 200% 200%, 100% 100%;
+    animation:gradientShift 18s ease-in-out infinite;
+  }
+  @keyframes gradientShift{
+    0%{background-position:0% 0%, 100% 0%, 50% 100%, 0 0;}
+    50%{background-position:100% 100%, 0% 100%, 50% 0%, 0 0;}
+    100%{background-position:0% 0%, 100% 0%, 50% 100%, 0 0;}
+  }
+
+  /* ---------- particle canvas ---------- */
+  #particles{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    display:block;
+  }
+
+  /* ---------- noise/grain overlay ---------- */
+  .grain{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    opacity:0.05;
+    pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- content ---------- */
+  .wrap{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:900px;
+    padding:32px 24px 64px;
+    text-align:center;
+  }
+
+  .brand{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:38px;
+    opacity:0;
+    animation:fadeDown 1s ease-out 0.15s forwards;
+  }
+  .brand-mark{
+    width:46px;
+    height:46px;
+    filter:drop-shadow(0 0 10px rgba(8,217,196,0.75));
+    animation:bob 4s ease-in-out infinite;
+  }
+  .brand-name{
+    font-size:20px;
+    letter-spacing:0.45em;
+    text-transform:uppercase;
+    color:var(--teal-soft);
+    font-weight:600;
+  }
+
+  .eyebrow{
+    display:inline-block;
+    padding:8px 20px;
+    border-radius:999px;
+    border:1px solid rgba(8,217,196,0.4);
+    background:rgba(8,217,196,0.08);
+    color:var(--teal-soft);
+    font-size:12px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    margin-bottom:28px;
+    opacity:0;
+    animation:fadeDown 1s ease-out 0.3s forwards;
+  }
+  .eyebrow .dot{
+    display:inline-block;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--gold);
+    margin-right:9px;
+    box-shadow:0 0 10px var(--gold);
+    animation:pulse 1.6s ease-in-out infinite;
+    vertical-align:middle;
+  }
+
+  h1{
+    margin:0 0 18px;
+    font-size:clamp(2.4rem, 7vw, 5.2rem);
+    line-height:1.05;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    position:relative;
+  }
+  .glow-text{
+    background:linear-gradient(100deg, var(--teal-soft) 0%, #ffffff 25%, var(--gold) 50%, var(--violet) 75%, var(--teal-soft) 100%);
+    background-size:300% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:shine 6s linear infinite;
+    display:block;
+  }
+  .glitch-line{
+    display:block;
+    position:relative;
+    color:#fff;
+  }
+  .glitch-line::before,
+  .glitch-line::after{
+    content:attr(data-text);
+    position:absolute;
+    left:0; right:0; top:0;
+    background:linear-gradient(100deg, var(--teal-soft), #ffffff, var(--gold), var(--violet), var(--teal-soft));
+    background-size:300% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    opacity:0.8;
+  }
+  .glitch-line::before{
+    animation:glitchTop 5.5s infinite linear, shine 6s linear infinite;
+    clip-path:inset(0 0 60% 0);
+    transform:translate(2px,0);
+  }
+  .glitch-line::after{
+    animation:glitchBottom 6.2s infinite linear, shine 6s linear infinite;
+    clip-path:inset(60% 0 0 0);
+    transform:translate(-2px,0);
+  }
+
+  .sub{
+    max-width:620px;
+    margin:0 auto 40px;
+    font-size:clamp(1rem, 2.2vw, 1.25rem);
+    color:var(--text-dim);
+    line-height:1.6;
+    opacity:0;
+    animation:fadeDown 1s ease-out 0.5s forwards;
+  }
+  .sub strong{color:var(--teal-soft); font-weight:600;}
+
+  .card{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    padding:32px 40px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.09);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    opacity:0;
+    animation:fadeUp 1s ease-out 0.7s forwards;
+  }
+  .status-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .wrench{
+    animation:wrench 2.4s ease-in-out infinite;
+    display:inline-block;
+  }
+  .contact{
+    font-size:1.05rem;
+    color:var(--text);
+  }
+  .contact a{
+    color:var(--teal-soft);
+    text-decoration:none;
+    font-weight:600;
+    border-bottom:1px solid rgba(93,242,224,0.35);
+    transition:color .25s ease, border-color .25s ease, text-shadow .25s ease;
+  }
+  .contact a:hover{
+    color:#fff;
+    border-color:#fff;
+    text-shadow:0 0 12px rgba(93,242,224,0.9);
+  }
+
+  .progress{
+    width:260px;
+    height:6px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.08);
+    overflow:hidden;
+    position:relative;
+  }
+  .progress-fill{
+    position:absolute;
+    inset:0;
+    width:40%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--teal), var(--teal-soft), var(--gold));
+    animation:loading 2.4s ease-in-out infinite;
+    box-shadow:0 0 12px rgba(8,217,196,0.8);
+  }
+
+  footer{
+    margin-top:34px;
+    font-size:12px;
+    letter-spacing:0.12em;
+    color:rgba(159,184,194,0.6);
+    opacity:0;
+    animation:fadeUp 1s ease-out 0.9s forwards;
+  }
+
+  /* ---------- river wave at bottom ---------- */
+  .river{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    z-index:0;
+    line-height:0;
+    pointer-events:none;
+    opacity:0.9;
+  }
+  .river svg{width:100%; height:auto; display:block;}
+  .wave-back{ animation:waveDrift 22s linear infinite; }
+  .wave-front{ animation:waveDrift 14s linear infinite reverse; }
+
+  /* ---------- keyframes ---------- */
+  @keyframes shine{
+    to{background-position:300% center;}
+  }
+  @keyframes fadeDown{
+    from{opacity:0; transform:translateY(-16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-6px) rotate(-4deg);}
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1); opacity:1;}
+    50%{transform:scale(1.5); opacity:0.5;}
+  }
+  @keyframes wrench{
+    0%,100%{transform:rotate(-18deg);}
+    50%{transform:rotate(18deg);}
+  }
+  @keyframes loading{
+    0%{transform:translateX(-100%);}
+    50%{transform:translateX(150%);}
+    100%{transform:translateX(-100%);}
+  }
+  @keyframes glitchTop{
+    0%,92%,100%{transform:translate(2px,0);}
+    93%{transform:translate(-6px,-2px);}
+    94%{transform:translate(4px,1px);}
+    95%{transform:translate(-3px,0);}
+    96%{transform:translate(2px,-1px);}
+  }
+  @keyframes glitchBottom{
+    0%,92%,100%{transform:translate(-2px,0);}
+    93%{transform:translate(6px,2px);}
+    94%{transform:translate(-4px,-1px);}
+    95%{transform:translate(3px,0);}
+    96%{transform:translate(-2px,1px);}
+  }
+  @keyframes waveDrift{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  @media (max-width:520px){
+    .card{padding:24px 22px;}
+    .brand-name{letter-spacing:0.3em; font-size:16px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<canvas id="particles"></canvas>
+<div class="grain"></div>
+
+<div class="river" aria-hidden="true">
+  <svg viewBox="0 0 1600 220" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGradBack" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#08d9c4" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#08d9c4" stop-opacity="0.05"/>
+      </linearGradient>
+      <linearGradient id="waveGradFront" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7b6cff" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#031a2e" stop-opacity="0.9"/>
+      </linearGradient>
+    </defs>
+    <path class="wave-back" fill="url(#waveGradBack)" d="M0,120 C160,180 320,60 480,110 C640,160 800,60 960,100 C1120,140 1280,70 1440,110 C1520,130 1560,120 1600,120 L1600,220 L0,220 Z
+      M1600,120 C1760,180 1920,60 2080,110 C2240,160 2400,60 2560,100 C2720,140 2880,70 3040,110 C3120,130 3160,120 3200,120 L3200,220 L1600,220 Z"/>
+    <path class="wave-front" fill="url(#waveGradFront)" d="M0,150 C200,90 400,190 600,140 C800,90 1000,190 1200,150 C1350,120 1500,160 1600,150 L1600,220 L0,220 Z
+      M1600,150 C1800,90 2000,190 2200,140 C2400,90 2600,190 2800,150 C2950,120 3100,160 3200,150 L3200,220 L1600,220 Z"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 40 C16 24, 24 24, 32 32 C40 40, 48 40, 56 24" stroke="#5df2e0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M8 48 C16 36, 24 36, 32 44 C40 52, 48 52, 56 36" stroke="#08d9c4" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="32" cy="16" r="7" fill="#f5c451"/>
+    </svg>
+    <span class="brand-name">Río Fole</span>
+  </div>
+
+  <div class="eyebrow"><span class="dot"></span>Sitio en mantenimiento</div>
+
+  <h1>
+    <span class="glitch-line glow-text" data-text="Algo increíble">Algo increíble</span>
+    <span class="glow-text">se acerca</span>
+  </h1>
+
+  <p class="sub">
+    Estamos dando los últimos retoques a la nueva casa de <strong>Río Fole</strong>.
+    Muy pronto estaremos en línea con una experiencia completamente renovada.
+  </p>
+
+  <div class="card">
+    <div class="status-row"><span class="wrench">🔧</span> En mantenimiento</div>
+    <div class="progress"><div class="progress-fill"></div></div>
+    <div class="contact">¿Necesitas contactarnos? <a href="mailto:admin@riofole.com">admin@riofole.com</a></div>
+  </div>
+
+  <footer>&copy; <span id="year"></span> Río Fole — Vuelve pronto</footer>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- particle field ----------
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+  const COLORS = ['rgba(8,217,196,', 'rgba(245,196,81,', 'rgba(123,108,255,', 'rgba(93,242,224,'];
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  function makeParticles(){
+    const count = Math.min(90, Math.floor((w * h) / 16000));
+    particles = Array.from({length: count}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2 + 0.6,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -Math.random() * 0.35 - 0.05,
+      alpha: Math.random() * 0.5 + 0.2,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+  }
+
+  function step(){
+    ctx.clearRect(0, 0, w, h);
+    for(const p of particles){
+      p.x += p.vx;
+      p.y += p.vy;
+      if(p.y < -10){ p.y = h + 10; p.x = Math.random() * w; }
+      if(p.x < -10) p.x = w + 10;
+      if(p.x > w + 10) p.x = -10;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + p.alpha + ')';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = p.color + '0.8)';
+      ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  resize();
+  makeParticles();
+  window.addEventListener('resize', () => { resize(); makeParticles(); });
+  if(!reduceMotion){ requestAnimationFrame(step); }
+</script>
+
+</body>
+</html>
